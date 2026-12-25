@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08775a">
+  <meta name="description" content="Preview the SafaiGo home-cleaning booking experience. Demo only; no bookings are saved or sent.">
+  <title>SafaiGo | Cleaning request demo</title>
+  <style>
+    :root { --g: #08775a; --ink: #10271f; --mint: #e8f6f0; --line: #dde8e3; --muted: #567067; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+    header, main, footer { max-width: 640px; margin: auto; padding: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .logo { font: 800 22px system-ui; color: var(--g); text-decoration: none; }
+    .btn { background: var(--g); color: #fff; border: 0; border-radius: 10px; padding: 12px 18px; font: 600 16px system-ui; text-decoration: none; display: inline-block; cursor: pointer; }
+    .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #e3a929; outline-offset: 3px; }
+    .hero { background: var(--mint); padding: 28px 20px; border-radius: 20px; }
+    h1 { font-size: 2rem; line-height: 1.15; margin-top: 0; }
+    ul { list-style: none; padding: 0; }
+    li a { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+    small { display: block; color: var(--muted); }
+    label { display: block; margin: 12px 0; font-weight: 600; }
+    input, select { display: block; width: 100%; min-height: 48px; padding: 12px; margin-top: 4px; border: 1px solid #aac2b8; border-radius: 8px; font: inherit; background: #fff; }
+    .demo { background: #fff3c4; margin: 0; padding: 8px 12px; text-align: center; }
+    footer { color: var(--muted); font-size: 14px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 380px) { h1 { font-size: 1.7rem; } li a { font-size: 15px; } }
+  </style>
+</head>
+<body>
+  <p class="demo"><strong>OFFLINE DEMO</strong> · No bookings are saved or sent. No payments are taken.</p>
+  <header><a class="logo" href="#home">SafaiGo</a><a href="#book">Book now</a></header>
+  <main>
+    <div id="home">
+      <section class="hero">
+        <h1>A cleaner home, on the day you choose</h1>
+        <p>Send a request. We confirm the price and time with you before anyone comes.</p>
+        <a class="btn" href="#book">Request a cleaning</a>
+      </section>
+      <h2>Services</h2>
+      <ul id="services"></ul>
+      <h2>How it works</h2>
+      <ol><li>Pick a service, date and time.</li><li>We call to confirm the scope and price.</li><li>A cleaner is assigned and visits.</li></ol>
+      <h2>Questions</h2>
+      <details><summary>Is my booking confirmed immediately?</summary><p>No. It is a request until we confirm it.</p></details>
+      <details><summary>When do I pay?</summary><p>Payment is arranged after confirmation.</p></details>
+    </div>
+    <div id="book" hidden>
+      <form id="f">
+        <h1>Request a cleaning</h1>
+        <label>Service<select id="service" required></select></label>
+        <label>Quantity<input id="qty" type="number" min="1" max="10" value="1" required></label>
+        <label>Date<input id="date" type="date" required></label>
+        <label>Time slot (India time)<select id="slot"><option>09:00-11:00</option><option>11:00-13:00</option><option>14:00-16:00</option><option>16:00-18:00</option></select></label>
+        <label>Your name<input autocomplete="name" required></label>
+        <label>Mobile number<input type="tel" inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" title="Enter a 10-digit Indian mobile number" required></label>
+        <label>Full address<input autocomplete="street-address" minlength="10" required></label>
+        <label>Landmark (optional)<input></label>
+        <label>Notes (optional)<input></label>
+        <p>Estimated total: <b id="total"></b>. Preview only.</p>
+        <button class="btn" type="submit">Complete demo request</button>
+      </form>
+      <div id="done" hidden><h1>Demo request complete</h1><p>Reference: <b>DEMO-12345</b></p><p>Nothing was saved. No one will contact you.</p><a href="#home">Back to home</a></div>
+    </div>
+  </main>
+  <footer>SafaiGo · Offline preview · Demo only</footer>
+  <script>
+    const services = [["bathroom", "Bathroom cleaning", 299, "per bathroom"], ["kitchen", "Kitchen cleaning", 499, "per kitchen"], ["sofa", "Sofa cleaning", 699, "per sofa"], ["balcony", "Balcony cleaning", 299, "per balcony"], ["bhk1", "1 BHK deep cleaning", 1499, "per home"], ["bhk2", "2 BHK deep cleaning", 2499, "per home"], ["bhk3", "3 BHK deep cleaning", 3499, "per home"]];
+    const home = document.getElementById('home'), book = document.getElementById('book'), sel = document.getElementById('service'), qty = document.getElementById('qty');
+    services.forEach(([id, name, price, unit]) => {
+      const li = document.createElement('li'), link = document.createElement('a'), description = document.createElement('span'), small = document.createElement('small'), cost = document.createElement('b');
+      link.href = '#book'; link.dataset.id = id; description.textContent = name; small.textContent = unit; cost.textContent = `from ₹${price.toLocaleString('en-IN')}`; description.append(small); link.append(description, cost); li.append(link); document.getElementById('services').append(li); sel.add(new Option(name, id));
+    });
+    function update() { document.getElementById('total').textContent = '₹' + ((services.find(x => x[0] === sel.value)?.[2] || 0) * Number(qty.value)).toLocaleString('en-IN'); }
+    sel.onchange = qty.oninput = update;
+    function route() { home.hidden = location.hash === '#book'; book.hidden = !home.hidden; if (location.hash === '#book') { const id = history.state?.id; if (id) sel.value = id; update(); } }
+    document.querySelectorAll('[data-id]').forEach(link => link.onclick = () => { history.replaceState({ id: link.dataset.id }, ''); setTimeout(route, 0); });
+    window.onhashchange = route;
+    document.getElementById('f').onsubmit = event => { event.preventDefault(); document.getElementById('f').hidden = true; document.getElementById('done').hidden = false; };
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1); document.getElementById('date').min = [tomorrow.getFullYear(), String(tomorrow.getMonth() + 1).padStart(2, '0'), String(tomorrow.getDate()).padStart(2, '0')].join('-');
+    route();
+  </script>
+</body>
+</html>
